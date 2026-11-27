@@ -1,0 +1,4 @@
+Modelo,Número de imágenes,Accuracy,F1 macro,Balanced accuracy,Distancia media entre clases,Tiempo medio (ms),Tiempo mediano (ms),Dispositivo
+EfficientNetV2B0,100,0.74,0.7414304548450891,0.74,0.26,179.4877780007664,175.07220001425594,CPU
+EfficientNetV2B0 + RetinaFace,100,0.72,0.7195826048742273,0.72,0.31,2000.5152849969454,1999.087999924086,CPU
+DeepFace + RetinaFace,100,0.29,0.1706093189964158,0.29,0.95,2168.266837000847,2162.4568499973975,CPU

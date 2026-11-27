@@ -1,0 +1,7 @@
+{
+  "modelo": "Fine-tuning",
+  "f1_val": {
+    "Transfer learning": 0.5467715123733371,
+    "Fine-tuning": 0.6722141364986145
+  }
+}

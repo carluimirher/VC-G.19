@@ -1,0 +1,22 @@
+{
+  "repo_id": "HuggingFaceM4/FairFace",
+  "config": "0.25",
+  "archivos": {
+    "train": [
+      "train-00000-of-00002-d405faba4f4b9b85.parquet",
+      "train-00001-of-00002-dd3cb68164727418.parquet"
+    ],
+    "val": [
+      "validation-00000-of-00001-951dbd63c8724ee1.parquet"
+    ]
+  },
+  "sha256_parquet": {
+    "train-00000-of-00002-d405faba4f4b9b85.parquet": "acebfc4a735050d0ee618b3c690ad91e1b11bcc25151f398f06990bc15e99d06",
+    "train-00001-of-00002-dd3cb68164727418.parquet": "e8ec1fb27f0745c166b218708bf4923811cd41d85cb998f09f8f624b0eb40326",
+    "validation-00000-of-00001-951dbd63c8724ee1.parquet": "d0cfac2888356b3d3fa3d837bc30961d8c860934e4c5df862e8cb87812bfa137"
+  },
+  "seed": 42,
+  "val_frac": 0.15,
+  "test": "validation oficial",
+  "filas_originales": 97698
+}
