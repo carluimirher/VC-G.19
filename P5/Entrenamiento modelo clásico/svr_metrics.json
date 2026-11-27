@@ -1,0 +1,92 @@
+{
+  "model": "SVR (RBF) + PCA(128) + StandardScaler + ResNet18_GPU_embeddings",
+  "total_unique_samples": 23709,
+  "train_samples": 18967,
+  "test_samples": 4742,
+  "final_metrics": {
+    "mae": 8.1344,
+    "rmse": 11.3079,
+    "r2": 0.6681,
+    "train_time_sec": 34.334,
+    "total_test_inference_sec": 14.1821,
+    "ms_per_image": 2.9907
+  },
+  "growth_curve": [
+    {
+      "fraction": 0.1,
+      "n_train_samples": 1896,
+      "train_time_sec": 0.945,
+      "inference_time_sec": 2.2806,
+      "ms_per_sample": 0.4809,
+      "mae": 9.4059,
+      "rmse": 12.8853,
+      "r2": 0.5691
+    },
+    {
+      "fraction": 0.25,
+      "n_train_samples": 4741,
+      "train_time_sec": 2.241,
+      "inference_time_sec": 3.5273,
+      "ms_per_sample": 0.7438,
+      "mae": 8.8351,
+      "rmse": 12.2336,
+      "r2": 0.6116
+    },
+    {
+      "fraction": 0.5,
+      "n_train_samples": 9483,
+      "train_time_sec": 8.853,
+      "inference_time_sec": 6.9455,
+      "ms_per_sample": 1.4647,
+      "mae": 8.4913,
+      "rmse": 11.7991,
+      "r2": 0.6387
+    },
+    {
+      "fraction": 0.75,
+      "n_train_samples": 14225,
+      "train_time_sec": 19.226,
+      "inference_time_sec": 9.7895,
+      "ms_per_sample": 2.0644,
+      "mae": 8.2637,
+      "rmse": 11.5106,
+      "r2": 0.6561
+    },
+    {
+      "fraction": 1.0,
+      "n_train_samples": 18967,
+      "train_time_sec": 33.72,
+      "inference_time_sec": 12.5418,
+      "ms_per_sample": 2.6448,
+      "mae": 8.1344,
+      "rmse": 11.3079,
+      "r2": 0.6681
+    }
+  ],
+  "mae_by_age_group": {
+    "0-12": {
+      "count": 628,
+      "mae": 7.521
+    },
+    "13-17": {
+      "count": 181,
+      "mae": 9.874
+    },
+    "18-29": {
+      "count": 1602,
+      "mae": 5.249
+    },
+    "30-44": {
+      "count": 1145,
+      "mae": 6.233
+    },
+    "45-59": {
+      "count": 667,
+      "mae": 10.519
+    },
+    "60+": {
+      "count": 519,
+      "mae": 18.308
+    }
+  }
+}

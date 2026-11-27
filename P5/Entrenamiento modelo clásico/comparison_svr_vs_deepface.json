@@ -1,0 +1,17 @@
+{
+  "evaluated_samples": 200,
+  "svr": {
+    "mae": 8.9944,
+    "rmse": 12.1797,
+    "r2": 0.6267,
+    "total_time_sec": 24.056,
+    "ms_per_image": 120.282
+  },
+  "deepface_analyze": {
+    "mae": 11.975,
+    "rmse": 15.5636,
+    "r2": 0.3905,
+    "total_time_sec": 205.06,
+    "ms_per_image": 1025.298
+  }
+}
