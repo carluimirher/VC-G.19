@@ -273,3 +273,70 @@ RetinaFace encontró 99 de los 100 rostros en el experimento con EfficientNet. E
 Cada barra muestra la latencia mediana tras el calentamiento. Las configuraciones con RetinaFace incluyen la detección y la alineación. Con el mismo clasificador de edad, añadir estas etapas aumenta la mediana de 175,07 a 1.999,09 ms, unas 11,4 veces. Esta diferencia cuantifica el coste de volver a detectar un rostro sobre un recorte ya disponible y condiciona la frecuencia con que podría actualizarse la estimación en directo.
 
 En esta muestra, EfficientNetV2B0 sobre el recorte original obtuvo la mayor exactitud y el menor tiempo de procesamiento. Por eso, en la webcam se reutiliza el recorte del detector SSD como entrada del clasificador.
+
+## 7. Comparativa de estimación numérica de edad: SVR frente a DeepFace.analyze
+
+Como complemento a la clasificación por rangos de edad, se evaluó un enfoque clásico de regresión numérica continua basado en **SVR** (*Support Vector Regression*) frente a la estimación numérica de edad obtenida mediante `DeepFace.analyze(..., actions=["age"])`.
+
+### 7.1 Configuración del experimento y muestras
+
+El modelo clásico se entrenó y evaluó sobre **UTKFace**, con **23.709** imágenes únicas tras filtrar nombres repetidos y extraer la edad numérica previa al primer guion bajo. La partición se realizó en proporción 80/20 (**18.967** muestras de entrenamiento y **4.742** de test).
+
+- **Modelo clásico (`SVR`)**: Extracción de características en GPU con `ResNet18` preentrenada (sin capa de clasificación final, obteniendo vectores de 512 dimensiones) seguida de un *pipeline* de `StandardScaler`, `PCA(n_components=128)` y `SVR(kernel="rbf", C=10.0, epsilon=1.0)`.
+- **Curva de crecimiento**: Se entrenó el mismo *pipeline* sobre fracciones del 10 %, 25 %, 50 %, 75 % y 100 % de la partición de entrenamiento (1.896 a 18.967 muestras), evaluando siempre sobre el conjunto de test completo (4.742 imágenes).
+- **Comparación directa con `DeepFace.analyze`**: Ambos sistemas se evaluaron sobre un subconjunto reproducible de **200** imágenes de test usando `enforce_detection=False` en `DeepFace.analyze`. También se reporta el rendimiento del `SVR` sobre las 4.742 imágenes completas del test.
+
+### 7.2 Resultados frente a DeepFace.analyze y curva de crecimiento
+
+En el subconjunto común de 200 imágenes de test, el modelo `SVR` obtiene menor error de predicción numérica, mayor coeficiente de determinación $R^2$ y menor latencia media por imagen que `DeepFace.analyze`.
+
+| Configuración / Métrica | MAE (años) | RMSE (años) | $R^2$ | Tiempo total | Tiempo por imagen |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `SVR` + PCA + `ResNet18` (200 imgs) | **8,9944** | **12,1797** | **0,6267** | **24,056 s** | **120,282 ms** |
+| `DeepFace.analyze` (200 imgs) | 11,9750 | 15,5636 | 0,3905 | 205,060 s | 1.025,298 ms |
+| `SVR` en test completo (4.742 imgs) | 8,1344 | 11,3079 | 0,6681 | 14,1821 s | 2,9907 ms |
+
+<p align="center">
+  <img src="Entrenamiento modelo clásico/svr_vs_deepface.png" alt="Comparación de MAE y tiempo medio por imagen entre SVR y DeepFace.analyze">
+</p>
+
+*Figura 10. Comparación del error absoluto medio (MAE) y del tiempo medio por imagen entre el modelo SVR y DeepFace.analyze en la muestra de 200 imágenes.*
+
+Al aumentar el tamaño del conjunto de entrenamiento del `SVR`, el error en el conjunto de test desciende de forma continua mientras el tiempo de ajuste crece de manera no lineal.
+
+| Fracción de entrenamiento | Muestras de train | MAE en test (años) | RMSE en test (años) | $R^2$ | Tiempo de train | Tiempo por muestra (test) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 % | 1.896 | 9,4059 | 12,8853 | 0,5691 | 0,945 s | 0,4809 ms |
+| 25 % | 4.741 | 8,8351 | 12,2336 | 0,6116 | 2,241 s | 0,7438 ms |
+| 50 % | 9.483 | 8,4913 | 11,7991 | 0,6387 | 8,853 s | 1,4647 ms |
+| 75 % | 14.225 | 8,2637 | 11,5106 | 0,6561 | 19,226 s | 2,0644 ms |
+| 100 % | 18.967 | **8,1344** | **11,3079** | **0,6681** | 33,720 s | 2,6448 ms |
+
+<p align="center">
+  <img src="Entrenamiento modelo clásico/svr_growth_curves.png" alt="Evolución del MAE en test y del tiempo de entrenamiento del SVR según el número de muestras">
+</p>
+
+*Figura 11. Evolución del MAE en test (izquierda) y del tiempo de entrenamiento del SVR (derecha) al incrementar el número de muestras de entrenamiento.*
+
+### 7.3 Error por franja de edad y conclusiones
+
+El desglose del error absoluto medio del `SVR` sobre las 4.742 imágenes de test muestra que el ajuste es más preciso en edades adultas jóvenes y medias, y aumenta notablemente en los extremos, en especial a partir de los 60 años.
+
+| Rango de edad | Muestras en test | MAE (años) |
+| --- | ---: | ---: |
+| 0–12 | 628 | 7,521 |
+| 13–17 | 181 | 9,874 |
+| 18–29 | 1.602 | **5,249** |
+| 30–44 | 1.145 | 6,233 |
+| 45–59 | 667 | 10,519 |
+| 60+ | 519 | 18,308 |
+
+<p align="center">
+  <img src="Entrenamiento modelo clásico/svr_evaluation_summary.png" alt="Edad real frente a edad predicha por SVR y MAE por rango de edad">
+</p>
+
+*Figura 12. Dispersión entre edad real y edad predicha por el SVR (izquierda) y error absoluto medio por franja de edad en el conjunto de test (derecha).*
+
+- **Precisión numérica**: En la muestra común de 200 imágenes, el `SVR` reduce el MAE en **2,9806 años** frente a `DeepFace.analyze` (8,9944 frente a 11,9750 años) y mejora el $R^2$ de 0,3905 a 0,6267, al haberse entrenado directamente sobre la distribución de `UTKFace`.
+- **Rapidez de inferencia**: En las 200 imágenes evaluadas, el `SVR` tarda **120,282 ms** por imagen frente a **1.025,298 ms** de `DeepFace.analyze` (unas 8,5 veces más rápido), y en evaluación por lotes sobre los 4.742 ejemplos de test alcanza **2,9907 ms** por imagen.
+- **Comportamiento por edad**: El menor error se concentra en `18–29` (5,249 años) y `30–44` (6,233 años), mientras que `60+` alcanza un MAE de 18,308 años, reflejando tanto la menor representación de edades avanzadas como la mayor variabilidad visual del envejecimiento.
