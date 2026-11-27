@@ -1,6 +1,6 @@
 # Práctica 5 · Filtros faciales adaptativos según la edad
 
-## Autores: Alejandro David Fariña Afonso y 
+## Autores: Alejandro David Fariña Afonso y Carlos Luis Miranda Hernández
 
 El prototipo convierte la webcam en un espejo interactivo. Un clasificador EfficientNetV2B0, entrenado con FairFace, estima el rango de edad aparente del rostro. Esa estimación provoca una reacción visual en directo: el sistema selecciona un efecto de envejecimiento o rejuvenecimiento y adapta su intensidad al rango predicho. Los centros de los ojos sirven para colocar el efecto sobre el rostro cuando cambia su posición, tamaño o inclinación.
 
@@ -187,6 +187,32 @@ Si el rostro desaparece o cambia bruscamente de posición, el estado del seguimi
 Para abrir la demo, ejecuta los apartados 1 y 3 del cuaderno 04 desde `P5` en una sesión local con OpenCV y acceso a la cámara. Se cargan `mejor_modelo_edad.keras`, `clases.json` y los archivos SSD `deploy.prototxt.txt` y `res10_300x300_ssd_iter_140000.caffemodel`. La última celda llama a `ejecutar_webcam()` y abre la ventana en modo invertido. Pulsa I para cambiar de modo y Q o Esc para salir.
 
 ## 5. Ejercicio de temática libre
+
+El ejercicio libre consiste en una pizarra virtual interactiva controlada en tiempo real mediante gestos de la mano a través de la webcam. Utiliza la API de tareas de visión de MediaPipe (`HandLandmarker`) en modo `LIVE_STREAM` junto con OpenCV y NumPy para detectar los *landmarks* de la mano y traducir configuraciones de dedos levantados en acciones de dibujo, selección de color, borrado y reinicio del lienzo.
+
+### 5.1 Detección de landmarks y estado de los dedos
+
+El script abre la cámara con `cv2.VideoCapture(0)`, invierte horizontalmente cada fotograma para ofrecer una vista de espejo y envía las imágenes convertidas a RGB mediante `landmarker.detect_async()` hacia el *callback* `on_result()`, que actualiza la última detección disponible (`latest`).
+
+Para interpretar los gestos sin depender de un umbral fijo en píxeles, `dedos_levantados()` mide distancias euclídeas en 2D (`dist_2d()`) escaladas al ancho y alto del fotograma:
+
+- **Índice, corazón, anular y meñique.** Se consideran levantados cuando la distancia entre la muñeca (`hand[0]`) y la punta del dedo (`8`, `12`, `16` y `20`) supera en un 20 % la distancia entre la muñeca y la articulación PIP correspondiente (`6`, `10`, `14` y `18`).
+- **Pulgar.** Combina dos condiciones: que la punta (`hand[4]`) esté más lejos de la muñeca que la articulación IP (`hand[2]`) con un factor de `1.2`, y que la distancia desde la base del meñique (`hand[17]`) a la punta del pulgar sea al menos `1.1` veces mayor que hacia la articulación `hand[3]`, ayudando a distinguir cuando el pulgar se separa lateralmente.
+
+### 5.2 Gestos, lienzo y paleta de colores
+
+El lienzo de dibujo (`canvas`) y su máscara booleana de píxeles activos (`drawn_mask`) se inicializan con el tamaño del primer fotograma capturado. Al final de cada iteración, `frame[drawn_mask] = canvas[drawn_mask]` superpone únicamente los trazos realizados sobre el vídeo en directo.
+
+| Gesto o estado | Condición detectada | Acción realizada |
+| --- | --- | --- |
+| Reinicio del lienzo | Todos los dedos levantados durante 2 segundos (`inicio_mano_abierta`) | Limpia `canvas` y `drawn_mask` una vez (`check = True`) hasta que se cierre algún dedo. |
+| Pincel | Solo el índice levantado (`indice` activo y `corazon` inactivo) | Traza líneas continuas en `canvas` con `pintar_trazo()` usando `current_color` y muestra un marcador circular en el fotograma. |
+| Paleta de colores | Corazón levantado (`corazon` activo y sin haber fijado color en ese gesto) | Superpone `paletaColores.png` centrada (`preparar_paleta()` y `superponer_paleta()`), lee el color bajo el dedo corazón y lo confirma al levantar el pulgar. |
+| Goma de borrar | Pulgar levantado (`pulgar` activo y `corazon` inactivo) | Borra píxeles en un radio de 18 píxeles mediante `borrar_trazo()`, actualizando `drawn_mask` a `False` en las zonas tocadas. |
+
+### 5.3 Recursos y ejecución
+
+El script requiere `mediapipe`, `opencv-python` y `numpy`, además de tener disponibles en el directorio de trabajo el modelo `hand_landmarker.task` y la imagen `paletaColores.png` (que se carga con `cv2.IMREAD_UNCHANGED` para aprovechar su canal alfa o, en su defecto, construir una máscara circular). La ejecución se detiene pulsando la tecla `Esc`.
 
 ## 6. Validación comparativa de los tres modelos
 
