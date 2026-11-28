@@ -340,3 +340,9 @@ El desglose del error absoluto medio del `SVR` sobre las 4.742 imágenes de test
 - **Precisión numérica**: En la muestra común de 200 imágenes, el `SVR` reduce el MAE en **2,9806 años** frente a `DeepFace.analyze` (8,9944 frente a 11,9750 años) y mejora el $R^2$ de 0,3905 a 0,6267, al haberse entrenado directamente sobre la distribución de `UTKFace`.
 - **Rapidez de inferencia**: En las 200 imágenes evaluadas, el `SVR` tarda **120,282 ms** por imagen frente a **1.025,298 ms** de `DeepFace.analyze` (unas 8,5 veces más rápido), y en evaluación por lotes sobre los 4.742 ejemplos de test alcanza **2,9907 ms** por imagen.
 - **Comportamiento por edad**: El menor error se concentra en `18–29` (5,249 años) y `30–44` (6,233 años), mientras que `60+` alcanza un MAE de 18,308 años, reflejando tanto la menor representación de edades avanzadas como la mayor variabilidad visual del envejecimiento.
+
+## 8. Video de demostración
+
+Al hacer click en la siguiente imagen, se redirigirá a un video de YouTube donde se hace una demostración de la ejecución de los filtros.
+
+[![Ver Demostración en YouTube](https://img.youtube.com/vi/GXWq7XsBbIw/maxresdefault.jpg)](https://youtu.be/GXWq7XsBbIw)
